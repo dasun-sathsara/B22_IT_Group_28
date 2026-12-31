@@ -2,7 +2,7 @@ import { BasePage } from "./BasePage";
 
 /**
  * Page Object for the Client Registration screen (/client/register).
- * Keeps all locators private, encapsulates waits, and contains zero assertions.
+ * Keeps all locators private, delegates waits to BasePage, and contains zero assertions.
  */
 export class ClientRegisterPage extends BasePage {
   #form = "#register-form";
@@ -53,38 +53,47 @@ export class ClientRegisterPage extends BasePage {
   }
 
   getLoginFlashMessage() {
-    return this.getText(this.#loginAlert);
+    return cy.get(this.#loginAlert).then(($box) => {
+      const $txt = $box.find(".alert-text");
+      return $txt.length > 0 ? $txt.text().trim() : $box.text().trim();
+    });
   }
 
   isGuestHeaderVisible() {
     return cy.get(this.#guestLoginHeader).then(($el) => $el.is(":visible"));
   }
 
-  getFieldError(fieldName) {
+  getFieldErrorDetails(fieldName) {
     const map = {
-      fullName: this.#fullNameError,
-      email: this.#emailError,
-      username: this.#usernameError,
-      password: this.#passwordError,
-      confirmPassword: this.#confirmPasswordError,
+      fullName: [this.#fullNameInput, this.#fullNameError],
+      email: [this.#emailInput, this.#emailError],
+      username: [this.#usernameInput, this.#usernameError],
+      password: [this.#passwordInput, this.#passwordError],
+      confirmPassword: [this.#confirmPasswordInput, this.#confirmPasswordError],
     };
-    const selector = map[fieldName];
-    if (!selector) {
+    const pair = map[fieldName];
+    if (!pair) {
       throw new Error(`Unknown registration field: "${fieldName}"`);
     }
-    return this.getText(selector);
+    return this.getFieldErrorDetailsPair(pair[0], pair[1]);
   }
 
-  getAllFieldErrors() {
-    return cy.wrap(null).then(() => {
-      const result = {};
-      return this.getFieldError("fullName")
-        .then((v) => { result.fullName = v; return this.getFieldError("email"); })
-        .then((v) => { result.email = v; return this.getFieldError("username"); })
-        .then((v) => { result.username = v; return this.getFieldError("password"); })
-        .then((v) => { result.password = v; return this.getFieldError("confirmPassword"); })
-        .then((v) => { result.confirmPassword = v; return result; });
+  getFieldErrorDetailsPair(inputSelector, errorSelector) {
+    return super.getFieldErrorDetails(inputSelector, errorSelector);
+  }
+
+  getAllFieldErrorDetails() {
+    const fields = ["fullName", "email", "username", "password", "confirmPassword"];
+    const result = {};
+    let chain = cy.wrap(null);
+    fields.forEach((f) => {
+      chain = chain.then(() =>
+        this.getFieldErrorDetails(f).then((details) => {
+          result[f] = details;
+        })
+      );
     });
+    return chain.then(() => result);
   }
 
   isRegisterFormPresent() {

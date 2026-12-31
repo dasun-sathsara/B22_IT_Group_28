@@ -6,15 +6,12 @@ import { clientLoginPage } from "../../pages/ClientLoginPage";
 import { Config } from "../config";
 import { context } from "../context";
 
-const PROTECTED_RESOURCES = {
-  "admin dashboard summary": "/api/admin/dashboard/summary",
-  "admin categories list": "/api/admin/categories",
-  "admin plants list": "/api/admin/plants",
-  "admin sales list": "/api/admin/sales",
-  "admin users list": "/api/admin/users",
-  "client profile": "/api/client/me",
-  "client purchases list": "/api/client/purchases",
-};
+function isRedRgb(colorStr) {
+  const m = String(colorStr || "").match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
+  if (!m) return false;
+  const [, r, g, b] = m.map(Number);
+  return r >= 180 && r > g && r > b;
+}
 
 Before(() => {
   context.reset();
@@ -24,7 +21,7 @@ Given("the Admin is authenticated via the API", () => {
   Config.adminCredentials().then(({ username, password }) => {
     authApi.adminLogin(username, password).then((res) => {
       expect(res.status, "Admin API login should succeed").to.eq(200);
-      expect(res.body.data.token).to.be.a("string");
+      expect(res.body.data.token).to.be.a("string").and.not.be.empty;
       context.adminToken = res.body.data.token;
       context.lastResponse = res;
     });
@@ -35,10 +32,26 @@ Given("the Client is authenticated via the API", () => {
   Config.clientCredentials().then(({ username, password }) => {
     authApi.clientLogin(username, password).then((res) => {
       expect(res.status, "Client API login should succeed").to.eq(200);
-      expect(res.body.data.token).to.be.a("string");
+      expect(res.body.data.token).to.be.a("string").and.not.be.empty;
       context.clientToken = res.body.data.token;
       context.lastResponse = res;
     });
+  });
+});
+
+Given("the Admin is signed in to the Admin UI", () => {
+  Config.adminCredentials().then(({ username, password }) => {
+    adminLoginPage.open();
+    adminLoginPage.loginAs(username, password);
+    adminLoginPage.waitForDashboardRedirect();
+  });
+});
+
+Given("the Client is signed in to the Client UI", () => {
+  Config.clientCredentials().then(({ username, password }) => {
+    clientLoginPage.open();
+    clientLoginPage.loginAs(username, password);
+    clientLoginPage.waitForCatalogRedirect();
   });
 });
 
@@ -49,11 +62,7 @@ When("the health endpoint is checked", () => {
 });
 
 When("an unauthenticated caller requests the {string} resource", (resourceName) => {
-  const path = PROTECTED_RESOURCES[resourceName];
-  if (!path) {
-    throw new Error(`Unknown protected resource label: "${resourceName}"`);
-  }
-  authApi.getEndpoint(path).then((res) => {
+  authApi.requestProtectedResource(resourceName).then((res) => {
     context.lastResponse = res;
   });
 });
@@ -99,11 +108,20 @@ Then("the Admin reaches the Admin dashboard", () => {
 });
 
 Then("the Admin login form shows validation errors {string} and {string}", (userErr, passErr) => {
-  adminLoginPage.getUsernameError().then((text) => {
-    expect(text).to.eq(userErr);
+  adminLoginPage.getCurrentPath().then((pathname) => {
+    expect(pathname).to.eq("/admin/login");
   });
-  adminLoginPage.getPasswordError().then((text) => {
-    expect(text).to.eq(passErr);
+  adminLoginPage.getUsernameErrorDetails().then((details) => {
+    expect(details.visible, "Username error should be visible").to.eq(true);
+    expect(details.isInvalid, "Username input should be marked invalid").to.eq(true);
+    expect(isRedRgb(details.color), `Expected red error color, got ${details.color}`).to.eq(true);
+    expect(details.text).to.eq(userErr);
+  });
+  adminLoginPage.getPasswordErrorDetails().then((details) => {
+    expect(details.visible, "Password error should be visible").to.eq(true);
+    expect(details.isInvalid, "Password input should be marked invalid").to.eq(true);
+    expect(isRedRgb(details.color), `Expected red error color, got ${details.color}`).to.eq(true);
+    expect(details.text).to.eq(passErr);
   });
 });
 

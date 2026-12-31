@@ -10,3 +10,8 @@ Feature: Admin and Client login smoke checks
     Given the Admin opens the Admin login page
     When the Admin signs in with valid credentials
     Then the Admin reaches the Admin dashboard
+
+  Scenario: Client signs in with valid credentials and lands on the Plant Catalog
+    Given the Client opens the Client login page
+    When the Client signs in with valid credentials
+    Then the Client reaches the Plant Catalog

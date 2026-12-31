@@ -2,18 +2,24 @@ import { Config } from "../support/config";
 
 /**
  * Shared HTTP API client base class.
- * Always sets failOnStatusCode: false so negative QA tests (400, 401, 403, 404, 409, 500)
+ * Always sets failOnStatusCode: false so negative QA tests (400, 401, 403, 404, 409, 415, 500)
  * receive the full response and assert status + SRS message in step definitions.
  * Never place assertions inside API client classes.
  */
 export class BaseApiClient {
-  request(method, path, { body, token, qs, headers = {}, includeXRequestedWith = false } = {}) {
+  request(
+    method,
+    path,
+    { body, rawBody, contentType, token, qs, headers = {}, includeXRequestedWith = false } = {}
+  ) {
     const reqHeaders = {
       Accept: "application/json",
       ...headers,
     };
 
-    if (body !== undefined) {
+    if (contentType) {
+      reqHeaders["Content-Type"] = contentType;
+    } else if (body !== undefined) {
       reqHeaders["Content-Type"] = "application/json";
     }
     if (token) {
@@ -26,7 +32,7 @@ export class BaseApiClient {
     return cy.request({
       method,
       url: path,
-      body,
+      body: rawBody !== undefined ? rawBody : body,
       qs,
       headers: reqHeaders,
       timeout: Config.timeoutMs(),

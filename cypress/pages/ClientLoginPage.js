@@ -2,7 +2,7 @@ import { BasePage } from "./BasePage";
 
 /**
  * Shared Page Object for the Client Login screen (/client/login).
- * Locators are private; methods perform user actions or return text without asserting.
+ * Locators are private; methods perform user actions or return text/state without asserting.
  */
 export class ClientLoginPage extends BasePage {
   #form = "#login-form";
@@ -42,12 +42,12 @@ export class ClientLoginPage extends BasePage {
     return this.getText(this.#alertBox);
   }
 
-  getUsernameError() {
-    return this.getText(this.#usernameError);
+  getUsernameErrorDetails() {
+    return this.getFieldErrorDetails(this.#usernameInput, this.#usernameError);
   }
 
-  getPasswordError() {
-    return this.getText(this.#passwordError);
+  getPasswordErrorDetails() {
+    return this.getFieldErrorDetails(this.#passwordInput, this.#passwordError);
   }
 }
 

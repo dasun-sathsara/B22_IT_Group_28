@@ -4,14 +4,6 @@
  * stored in local gitignored cypress.env.json or CYPRESS_* environment variables.
  */
 export class Config {
-  static baseUrl() {
-    const url = Cypress.config("baseUrl");
-    if (!url) {
-      throw new Error("baseUrl is not configured in cypress.config.cjs or CYPRESS_BASE_URL.");
-    }
-    return url;
-  }
-
   static timeoutMs() {
     return Number(Cypress.config("defaultCommandTimeout") || 10000);
   }

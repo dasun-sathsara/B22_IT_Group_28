@@ -4,46 +4,24 @@ import { fixtureApi } from "../../api/FixtureApi";
 import { plantListApi } from "../../api/PlantListApi";
 import { adminPlantsPage } from "../../pages/AdminPlantsPage";
 import { clientRegisterPage } from "../../pages/ClientRegisterPage";
-import { Config } from "../config";
 import { context } from "../context";
+import { randChars, validRegistrationPayload } from "../dataFactory";
 import {
-  randChars,
-  uniqueCategoryName,
-  uniquePlantName,
-  validRegistrationPayload,
-} from "../dataFactory";
+  createCategoryPair,
+  ensureAdminToken,
+  pickUnusedMinUsername,
+  seedFilterPlantsFixture,
+  seedPagingPlantsFixture,
+  seedSoldPlantFixture,
+  seedStockBadgeFixture,
+  seedUnusedPlantFixture,
+} from "../plantFixtures";
 
 function isRedRgb(colorStr) {
   const m = String(colorStr || "").match(/rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
   if (!m) return false;
   const [, r, g, b] = m.map(Number);
   return r >= 180 && r > g && r > b;
-}
-
-function ensureAdminToken() {
-  if (context.adminToken) {
-    return cy.wrap(context.adminToken);
-  }
-  return Config.adminCredentials().then(({ username, password }) =>
-    authApi.adminLogin(username, password).then((res) => {
-      expect(res.status, "Admin fixture login should succeed").to.eq(200);
-      context.adminToken = res.body.data.token;
-      return context.adminToken;
-    })
-  );
-}
-
-function createCategoryPair(prefix) {
-  return ensureAdminToken().then((token) =>
-    fixtureApi.createCategory(token, uniqueCategoryName(`${prefix}M`)).then((mainRes) => {
-      expect(mainRes.status).to.eq(201);
-      const mainCat = mainRes.body.data;
-      return fixtureApi.createCategory(token, uniqueCategoryName(`${prefix}S`), mainCat.id).then((subRes) => {
-        expect(subRes.status).to.eq(201);
-        return { mainCat, subCat: subRes.body.data };
-      });
-    })
-  );
 }
 
 function assertVisibleRedError(details, expectedText, fieldLabel) {
@@ -58,57 +36,8 @@ function assertVisibleRedError(details, expectedText, fieldLabel) {
 // =============================================================================
 
 Given("a plant-list filtering fixture exists across two main categories", () => {
-  ensureAdminToken().then((token) => {
-    const tag = randChars(5);
-    fixtureApi.createCategory(token, uniqueCategoryName("PM")).then((mainRes) => {
-      expect(mainRes.status).to.eq(201);
-      const mainCat = mainRes.body.data;
-
-      fixtureApi.createCategory(token, uniqueCategoryName("PS1"), mainCat.id).then((sub1Res) => {
-        expect(sub1Res.status).to.eq(201);
-        const sub1 = sub1Res.body.data;
-
-        fixtureApi.createCategory(token, uniqueCategoryName("PS2"), mainCat.id).then((sub2Res) => {
-          expect(sub2Res.status).to.eq(201);
-          const sub2 = sub2Res.body.data;
-
-          fixtureApi.createCategory(token, uniqueCategoryName("OM")).then((outMainRes) => {
-            expect(outMainRes.status).to.eq(201);
-            fixtureApi.createCategory(token, uniqueCategoryName("OS"), outMainRes.body.data.id).then((outSubRes) => {
-              expect(outSubRes.status).to.eq(201);
-              const outSub = outSubRes.body.data;
-
-              const bostonName = `Boston Fern ${tag}`;
-              const jadeName = `Jade Plant ${tag}`;
-              const maidenName = `Maiden Fern ${tag}`;
-              const treeName = `Tree Fern ${tag}`;
-
-              fixtureApi.createPlant(token, { name: bostonName, categoryId: sub1.id, price: "15.00", quantity: 4 }).then((r1) => {
-                expect(r1.status).to.eq(201);
-                fixtureApi.createPlant(token, { name: jadeName, categoryId: sub1.id, price: "9.00", quantity: 8 }).then((r2) => {
-                  expect(r2.status).to.eq(201);
-                  fixtureApi.createPlant(token, { name: maidenName, categoryId: sub2.id, price: "18.50", quantity: 6 }).then((r3) => {
-                    expect(r3.status).to.eq(201);
-                    fixtureApi.createPlant(token, { name: treeName, categoryId: outSub.id, price: "22.00", quantity: 5 }).then((r4) => {
-                      expect(r4.status).to.eq(201);
-                      context.set("filterFixture", {
-                        mainCat,
-                        sub1,
-                        sub2,
-                        boston: r1.body.data,
-                        maiden: r3.body.data,
-                        jadeName,
-                        treeName,
-                      });
-                    });
-                  });
-                });
-              });
-            });
-          });
-        });
-      });
-    });
+  seedFilterPlantsFixture().then((fixture) => {
+    context.set("filterFixture", fixture);
   });
 });
 
@@ -178,26 +107,14 @@ When("the Client requests the Admin plant list", () => {
 });
 
 Given("an unused plant fixture exists for plant-list tests", () => {
-  createCategoryPair("UN").then(({ subCat }) => {
-    const name = uniquePlantName("UnusedDel");
-    fixtureApi.createPlant(context.adminToken, { name, categoryId: subCat.id, price: "12.00", quantity: 2 }).then((res) => {
-      expect(res.status).to.eq(201);
-      context.set("targetPlant", res.body.data);
-    });
+  seedUnusedPlantFixture().then((plant) => {
+    context.set("targetPlant", plant);
   });
 });
 
 Given("a sold plant fixture exists for plant-list tests", () => {
-  createCategoryPair("SL").then(({ subCat }) => {
-    const name = uniquePlantName("SoldFern");
-    fixtureApi.createPlant(context.adminToken, { name, categoryId: subCat.id, price: "14.00", quantity: 5 }).then((res) => {
-      expect(res.status).to.eq(201);
-      const plant = res.body.data;
-      fixtureApi.createSale(context.adminToken, plant.id, 1).then((saleRes) => {
-        expect(saleRes.status).to.eq(201);
-        context.set("targetPlant", plant);
-      });
-    });
+  seedSoldPlantFixture().then((plant) => {
+    context.set("targetPlant", plant);
   });
 });
 
@@ -214,6 +131,18 @@ When("the Admin attempts to delete a non-existent plant ID", () => {
     context.lastResponse = res;
   });
 });
+
+Then(
+  "the API confirms status {int}, success {word}, message {string}, with no data or errors",
+  (expectedStatus, expectedBool, expectedMsg) => {
+    const res = context.lastResponse;
+    expect(res.status).to.eq(expectedStatus);
+    expect(res.body.success).to.eq(expectedBool === "true");
+    expect(res.body.message).to.eq(expectedMsg);
+    expect(res.body).to.not.have.property("data");
+    expect(res.body).to.not.have.property("errors");
+  }
+);
 
 Then("the API response omits data", () => {
   expect(context.lastResponse.body).to.not.have.property("data");
@@ -243,41 +172,8 @@ Then("a follow-up Admin lookup confirms the target plant still exists", () => {
 });
 
 Given("11 plants with a shared search prefix exist in one sub-category plus 1 outside", () => {
-  createCategoryPair("DP").then(({ subCat }) => {
-    createCategoryPair("DO").then(({ subCat: outSub }) => {
-      const prefix = `DPag${randChars(5)}`;
-      const created = [];
-      let chain = cy.wrap(null);
-      for (let i = 1; i <= 11; i++) {
-        const label = String(i).padStart(2, "0");
-        chain = chain.then(() =>
-          fixtureApi
-            .createPlant(context.adminToken, {
-              name: `${prefix} ${label}`,
-              categoryId: subCat.id,
-              price: "1.15",
-              quantity: 5,
-            })
-            .then((res) => {
-              expect(res.status).to.eq(201);
-              created.push(res.body.data);
-            })
-        );
-      }
-      chain
-        .then(() =>
-          fixtureApi.createPlant(context.adminToken, {
-            name: `${prefix} Outside`,
-            categoryId: outSub.id,
-            price: "1.15",
-            quantity: 5,
-          })
-        )
-        .then((outRes) => {
-          expect(outRes.status).to.eq(201);
-          context.set("pagingFixture", { prefix, subCatId: subCat.id, created });
-        });
-    });
+  seedPagingPlantsFixture().then((fixture) => {
+    context.set("pagingFixture", fixture);
   });
 });
 
@@ -330,27 +226,17 @@ Then("the paginated Admin plant responses return exact ordered IDs including the
 // =============================================================================
 
 When("a Guest registers via the API with minimum-length Full Name, Username, and Password", () => {
-  ensureAdminToken().then((token) => {
-    const pickUnusedMinUsername = (attemptsLeft = 5) => {
-      const candidate = `n${randChars(3)}`;
-      return fixtureApi.searchUsers(token, candidate, 100).then((res) => {
-        const exists = res.body.data.content.some((u) => u.username.toLowerCase() === candidate);
-        if (!exists || attemptsLeft <= 1) return candidate;
-        return pickUnusedMinUsername(attemptsLeft - 1);
-      });
+  pickUnusedMinUsername().then((uname) => {
+    const payload = {
+      fullName: "Ni",
+      email: `${uname}@example.com`,
+      username: uname,
+      password: "Aa1bcdef",
+      confirmPassword: "Aa1bcdef",
     };
-    pickUnusedMinUsername().then((uname) => {
-      const payload = {
-        fullName: "Ni",
-        email: `${uname}@example.com`,
-        username: uname,
-        password: "Aa1bcdef",
-        confirmPassword: "Aa1bcdef",
-      };
-      context.set("regPayload", payload);
-      authApi.clientRegister(payload).then((res) => {
-        context.lastResponse = res;
-      });
+    context.set("regPayload", payload);
+    authApi.clientRegister(payload).then((res) => {
+      context.lastResponse = res;
     });
   });
 });
@@ -395,10 +281,7 @@ Then("a follow-up Admin users search finds the newly registered account", () => 
 
 When("a Guest attempts to register with the existing username and a new email", () => {
   const existing = context.get("existingUser");
-  const payload = {
-    ...existing,
-    email: `dup_${existing.username}@example.com`,
-  };
+  const payload = { ...existing, email: `dup_${existing.username}@example.com` };
   context.set("regPayload", payload);
   authApi.clientRegister(payload).then((res) => {
     context.lastResponse = res;
@@ -552,25 +435,8 @@ When("a Guest sends a plain text registration request body", () => {
 // =============================================================================
 
 Given("two plants exist with quantities 4 and 5 in two distinct sub-categories", () => {
-  createCategoryPair("B1").then(({ subCat: sub1 }) => {
-    createCategoryPair("B2").then(({ subCat: sub2 }) => {
-      const tag = randChars(5);
-      const lowName = `Badge4 ${tag}`;
-      const normalName = `Badge5 ${tag}`;
-      fixtureApi.createPlant(context.adminToken, { name: lowName, categoryId: sub1.id, price: "12.5", quantity: 4 }).then((r1) => {
-        expect(r1.status).to.eq(201);
-        fixtureApi.createPlant(context.adminToken, { name: normalName, categoryId: sub2.id, price: "18", quantity: 5 }).then((r2) => {
-          expect(r2.status).to.eq(201);
-          context.set("badgeFixture", {
-            tag,
-            sub1Name: sub1.name,
-            sub2Name: sub2.name,
-            lowPlant: r1.body.data,
-            normalPlant: r2.body.data,
-          });
-        });
-      });
-    });
+  seedStockBadgeFixture().then((fixture) => {
+    context.set("badgeFixture", fixture);
   });
 });
 
@@ -583,7 +449,6 @@ When("the Admin searches for the stock-badge fixture pair on the Admin Plants pa
 Then("quantity 4 shows a yellow Low badge, quantity 5 shows no Low badge, and prices use two decimals", () => {
   const { lowPlant, normalPlant, sub1Name, sub2Name } = context.get("badgeFixture");
 
-  // Cross-check API lowStock flags first to document API vs UI mismatch on G28-005
   plantListApi.getPlant(context.adminToken, lowPlant.id).then((r4) => {
     expect(r4.body.data.lowStock).to.eq(true);
   });
@@ -788,7 +653,6 @@ Then("page 2 shows the 11th plant with summary {string} and deleting it leaves 1
     expect(summary).to.eq(expectedSummary);
   });
 
-  // Full DX-ADM-03 post-page-2 delete & survivor check (executes once G28-012 is fixed)
   adminPlantsPage.clickDeleteForPlant(eleventh.name);
   adminPlantsPage.confirmDeleteDialog();
   adminPlantsPage.getVisiblePlantRows().then((survivors) => {
@@ -850,16 +714,14 @@ When("the Guest submits an empty registration form", () => {
   clientRegisterPage.submit();
 });
 
-Then("the Guest stays on the Registration page and sees all five visible red required-field errors", () => {
+Then("the Registration form stays open and displays these visible red field errors:", (dataTable) => {
   clientRegisterPage.getCurrentPath().then((pathname) => {
     expect(pathname).to.eq("/client/register");
   });
   clientRegisterPage.getAllFieldErrorDetails().then((errs) => {
-    assertVisibleRedError(errs.fullName, "Full name is required", "fullName");
-    assertVisibleRedError(errs.email, "Email is required", "email");
-    assertVisibleRedError(errs.username, "Username is required", "username");
-    assertVisibleRedError(errs.password, "Password is required", "password");
-    assertVisibleRedError(errs.confirmPassword, "Please confirm your password", "confirmPassword");
+    dataTable.hashes().forEach(({ field, message }) => {
+      assertVisibleRedError(errs[field], message, field);
+    });
   });
 });
 

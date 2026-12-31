@@ -60,7 +60,13 @@ Feature: Admin Plants and Client Registration UI (225014H)
   Scenario: Guest sees all five visible red required-field validation errors on empty submission
     Given a Guest opens the Client Registration page
     When the Guest submits an empty registration form
-    Then the Guest stays on the Registration page and sees all five visible red required-field errors
+    Then the Registration form stays open and displays these visible red field errors:
+      | field           | message                      |
+      | fullName        | Full name is required        |
+      | email           | Email is required            |
+      | username        | Username is required         |
+      | password        | Password is required         |
+      | confirmPassword | Please confirm your password |
 
   Scenario Outline: Guest sees visible red field validation error and no account is created (<tcId>)
     Given a Guest opens the Client Registration page

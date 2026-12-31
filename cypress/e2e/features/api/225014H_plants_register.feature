@@ -30,10 +30,7 @@ Feature: Admin Plant List, Plant Delete, and Client Registration APIs (225014H)
     Given the Admin is authenticated via the API
     And an unused plant fixture exists for plant-list tests
     When the Admin deletes the target plant via the API
-    Then the API responds with status 200
-    And the API response reports success true
-    And the API response message is "Plant deleted successfully"
-    And the API response omits data and errors
+    Then the API confirms status 200, success true, message "Plant deleted successfully", with no data or errors
     And a follow-up Guest lookup of the deleted plant returns status 404 with "Plant not found"
 
   @PL-API-05
@@ -41,20 +38,14 @@ Feature: Admin Plant List, Plant Delete, and Client Registration APIs (225014H)
     Given the Admin is authenticated via the API
     And a sold plant fixture exists for plant-list tests
     When the Admin deletes the target plant via the API
-    Then the API responds with status 409
-    And the API response reports success false
-    And the API response message is "Plant cannot be deleted because it has sales records."
-    And the API response omits data and errors
+    Then the API confirms status 409, success false, message "Plant cannot be deleted because it has sales records.", with no data or errors
     And a follow-up Admin lookup confirms the target plant still exists
 
   @PL-API-06
   Scenario: Admin receives 404 when deleting a non-existent plant ID
     Given the Admin is authenticated via the API
     When the Admin attempts to delete a non-existent plant ID
-    Then the API responds with status 404
-    And the API response reports success false
-    And the API response message is "Plant not found"
-    And the API response omits data and errors
+    Then the API confirms status 404, success false, message "Plant not found", with no data or errors
 
   @REG-API-01
   Scenario: Guest registers with minimum-length Full Name, Username, and Password

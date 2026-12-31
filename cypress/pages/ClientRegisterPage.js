@@ -75,11 +75,7 @@ export class ClientRegisterPage extends BasePage {
     if (!pair) {
       throw new Error(`Unknown registration field: "${fieldName}"`);
     }
-    return this.getFieldErrorDetailsPair(pair[0], pair[1]);
-  }
-
-  getFieldErrorDetailsPair(inputSelector, errorSelector) {
-    return super.getFieldErrorDetails(inputSelector, errorSelector);
+    return super.getFieldErrorDetails(pair[0], pair[1]);
   }
 
   getAllFieldErrorDetails() {

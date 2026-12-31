@@ -1,6 +1,6 @@
-# AGENTS.md: IS 4600 ITQA Group 28 (Cucumber + Cypress)
+# Contributing Guide: IS 4600 ITQA Group 28 (Cucumber + Cypress)
 
-Instructions for every team member and any AI coding assistant working in `B22_IT_Group_28`. Follow these rules strictly so every pull request matches the IS 4600 framework architecture and merges without conflicts.
+Framework standards, ownership boundaries, and pull request rules for every Group 28 member working in `B22_IT_Group_28`. Follow these rules so every pull request matches the IS 4600 architecture and merges cleanly.
 
 ## 1. Project overview
 
@@ -78,7 +78,7 @@ Each layer talks only to the layer directly below it.
 
 | Member | Target Quota (Task 1 + Bugs; Task 3 workbook max) | Assigned Bugs (`@bug @G28-XXX`, must FAIL) | Owned Files (create in your branch) |
 |---|---|---|---|
-| `225014H` (Dasun) | 30 Task 1 + bugs (33 automated; workbook max 41) | `G28-004` (API: direct register login 404), `G28-005` (UI: stock 5 shows Low badge), `G28-012` (API+UI: Plants page 2 skips record) | `cypress/api/PlantListApi.js`, `cypress/pages/AdminPlantsPage.js`, `cypress/pages/ClientRegisterPage.js`, `cypress/support/step_definitions/225014H_plants_register.steps.js`, `cypress/e2e/features/api/225014H_plants_register.feature`, `cypress/e2e/features/ui/225014H_plants_register.feature` |
+| `225014H` (Dasun) | 30 Task 1 + bugs (34 automated; workbook max 41) | `G28-004` (API: direct register login 404), `G28-005` (UI: stock 5 shows Low badge), `G28-012` (API+UI: Plants page 2 skips record) | `cypress/api/PlantListApi.js`, `cypress/pages/AdminPlantsPage.js`, `cypress/pages/ClientRegisterPage.js`, `cypress/support/plantFixtures.js`, `cypress/support/step_definitions/225014H_plants_register.steps.js`, `cypress/e2e/features/api/225014H_plants_register.feature`, `cypress/e2e/features/ui/225014H_plants_register.feature` |
 | `225004D` (Savindu) | 33 Task 1 + bugs (workbook max 38) | `G28-006` (UI: 0-stock plant shows In Stock + Buy enabled), `G28-011` (UI: Dashboard "View users" opens Plants) | `cypress/api/DashboardApi.js`, `cypress/api/CatalogApi.js`, `cypress/pages/AdminDashboardPage.js`, `cypress/pages/ClientCatalogPage.js`, `cypress/support/step_definitions/225004D_dashboard_catalog.steps.js`, `cypress/e2e/features/api/225004D_dashboard_catalog.feature`, `cypress/e2e/features/ui/225004D_dashboard_catalog.feature` |
 | `225068B` (Gangulel) | 30 Task 1 + bugs (workbook max 40) | `G28-008` (UI: Admin Categories Reset does not clear search input) | `cypress/api/CategoryApi.js`, `cypress/pages/AdminCategoriesPage.js`, `cypress/pages/ClientPlantDetailsPage.js`, `cypress/support/step_definitions/225068B_categories_details.steps.js`, `cypress/e2e/features/api/225068B_categories_details.feature`, `cypress/e2e/features/ui/225068B_categories_details.feature` |
 | `225025R` (Anjana) | 31 Task 1 + bugs (workbook max 47) | `G28-002` (API+UI: Client purchase does not reduce stock; delete inflates stock), `G28-003` (API+UI: Add Plant allows price 0), `G28-015` (UI: Buy Plant total short by 1 unit for qty >= 10), `G28-016` (UI: Buy Plant wrong validation message for qty 0) | `cypress/api/PlantApi.js`, `cypress/pages/AdminPlantFormPage.js`, `cypress/pages/ClientBuyPlantPage.js`, `cypress/support/step_definitions/225025R_plant_buy.steps.js`, `cypress/e2e/features/api/225025R_plant_buy.feature`, `cypress/e2e/features/ui/225025R_plant_buy.feature` |

@@ -92,4 +92,4 @@ Scenarios tagged `@bug` and `@G28-XXX` assert the **SRS v2.2 expected behavior**
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) before writing code or opening a pull request. Never commit directly to `main`; use one feature branch and one reviewed pull request per member scope.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before writing code or opening a pull request. Never commit directly to `main`; use one feature branch and one reviewed pull request per member scope.

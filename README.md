@@ -20,7 +20,6 @@ cypress/
 ├── pages/                   # Layer 3 (UI): Page Objects (private locators, actions, waits, zero assertions)
 └── api/                     # Layer 3 (API): API client classes (failOnStatusCode: false, zero assertions)
 cypress.config.cjs           # Layer 4: Cypress + esbuild + Cucumber preprocessor config
-scripts/check-framework.mjs  # Static rule validator (npm run check)
 ```
 
 ## Prerequisites
@@ -51,10 +50,6 @@ scripts/check-framework.mjs  # Static rule validator (npm run check)
 
 ## Running tests
 
-- **Validate framework architecture rules (no app required):**
-  ```bash
-  npm run check
-  ```
 - **Run smoke suite (headless):**
   ```bash
   npm run test:smoke

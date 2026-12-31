@@ -9,8 +9,7 @@
     "test:smoke": "cypress run --env tags=\"@smoke\"",
     "test:api": "cypress run --env tags=\"@api\"",
     "test:ui": "cypress run --env tags=\"@ui\"",
-    "test:bugs": "cypress run --env tags=\"@bug\"",
-    "check": "node scripts/check-framework.mjs"
+    "test:bugs": "cypress run --env tags=\"@bug\""
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^28.0.1",

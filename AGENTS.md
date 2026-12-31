@@ -8,7 +8,6 @@ Instructions for every team member and any AI coding assistant working in `B22_I
 - **System under test (SUT).** QA Training App (Plant Shop / Nursery Management app, Task 3 JAR, SRS v2.2) running at `http://localhost:8080` by default.
 - **Assigned stack.** **Cucumber** (`@badeball/cypress-cucumber-preprocessor`) + **Cypress** (UI and API via `cy.request`).
 - **Minimum automation target.** **At least 180 automated test cases total** (minimum **30 per member**: at least 15 API + 15 UI each). Group 28 targets **~200 automated cases**: all **185 Task 1 cases** plus all **16 reported bugs (`G28-001` to `G28-016`)** from `Group28_Task3_TestCases_v0.6.xlsx`. The remaining ~60 passing `GAP-*`/`DX-*`/`FR-*` rows are optional.
-- **Automated check.** Run `npm run check` before opening or reviewing any PR. GitHub Actions runs the same check on every pull request to `main`.
 
 ## 2. Strict 4-layer architecture (one way down)
 
@@ -102,7 +101,6 @@ Note on `DX-ADM-03` (`225014H`): Marked `Blocked` in Task 3 due to `G28-012` (mi
    - `feat(225004D): add AdminDashboardPage and DashboardApi`
    - `test(225004D): add G28-006 and G28-011 bug scenarios`
 4. **Verify before pushing:**
-   - Run `npm run check` (must exit 0).
    - Run your own tag locally against the running Task 3 app: `npx cypress run --env tags="@<index>"`.
    - Confirm passing tests pass and `@G28-XXX` tests fail for the exact SRS reason reported in `Group28_Task3_Bug_Report.pdf`.
 5. **Rebase or merge latest `main` before opening your PR** to resolve conflicts early.

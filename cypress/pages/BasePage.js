@@ -37,4 +37,18 @@ export class BasePage {
   getCurrentPath() {
     return cy.location("pathname");
   }
+
+  /**
+   * Runs a click action that opens a Bootstrap 5 modal and waits for its
+   * `shown.bs.modal` transition-complete event (no fixed sleeps, no mid-fade clicks).
+   */
+  openModalAndWait(triggerAction) {
+    cy.document().then((doc) => {
+      const shown = new Cypress.Promise((resolve) => {
+        doc.addEventListener("shown.bs.modal", () => resolve(), { once: true });
+      });
+      triggerAction();
+      cy.wrap(shown, { timeout: Config.timeoutMs() });
+    });
+  }
 }

@@ -8,7 +8,7 @@
 
 - [ ] All passing scenarios (including `Scenario Outline` rows) pass against the Task 3 QA Training App
 - [ ] Known bug scenarios (`@G28-XXX`) assert SRS v2.2 behavior and fail intentionally against the buggy build
-- [ ] Tested running my tag alone (`npx cypress run --env tags="@2250XXY"`)
+- [ ] Tested running my tag alone (`npx cypress run --expose tags="@2250XXY"`)
 
 ## Framework review checklist (reviewer fills before merge)
 

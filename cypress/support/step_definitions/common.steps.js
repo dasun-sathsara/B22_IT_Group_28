@@ -21,22 +21,24 @@ Before(() => {
 });
 
 Given("the Admin is authenticated via the API", () => {
-  const { username, password } = Config.adminCredentials();
-  authApi.adminLogin(username, password).then((res) => {
-    expect(res.status, "Admin API login should succeed").to.eq(200);
-    expect(res.body.data.token).to.be.a("string");
-    context.adminToken = res.body.data.token;
-    context.lastResponse = res;
+  Config.adminCredentials().then(({ username, password }) => {
+    authApi.adminLogin(username, password).then((res) => {
+      expect(res.status, "Admin API login should succeed").to.eq(200);
+      expect(res.body.data.token).to.be.a("string");
+      context.adminToken = res.body.data.token;
+      context.lastResponse = res;
+    });
   });
 });
 
 Given("the Client is authenticated via the API", () => {
-  const { username, password } = Config.clientCredentials();
-  authApi.clientLogin(username, password).then((res) => {
-    expect(res.status, "Client API login should succeed").to.eq(200);
-    expect(res.body.data.token).to.be.a("string");
-    context.clientToken = res.body.data.token;
-    context.lastResponse = res;
+  Config.clientCredentials().then(({ username, password }) => {
+    authApi.clientLogin(username, password).then((res) => {
+      expect(res.status, "Client API login should succeed").to.eq(200);
+      expect(res.body.data.token).to.be.a("string");
+      context.clientToken = res.body.data.token;
+      context.lastResponse = res;
+    });
   });
 });
 
@@ -80,8 +82,9 @@ Given("the Admin opens the Admin login page", () => {
 });
 
 When("the Admin signs in with valid credentials", () => {
-  const { username, password } = Config.adminCredentials();
-  adminLoginPage.loginAs(username, password);
+  Config.adminCredentials().then(({ username, password }) => {
+    adminLoginPage.loginAs(username, password);
+  });
 });
 
 When("the Admin submits the login form without entering credentials", () => {
@@ -109,8 +112,9 @@ Given("the Client opens the Client login page", () => {
 });
 
 When("the Client signs in with valid credentials", () => {
-  const { username, password } = Config.clientCredentials();
-  clientLoginPage.loginAs(username, password);
+  Config.clientCredentials().then(({ username, password }) => {
+    clientLoginPage.loginAs(username, password);
+  });
 });
 
 Then("the Client reaches the Plant Catalog", () => {

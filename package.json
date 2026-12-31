@@ -6,10 +6,10 @@
   "scripts": {
     "cy:open": "cypress open",
     "test": "cypress run",
-    "test:smoke": "cypress run --env tags=\"@smoke\"",
-    "test:api": "cypress run --env tags=\"@api\"",
-    "test:ui": "cypress run --env tags=\"@ui\"",
-    "test:bugs": "cypress run --env tags=\"@bug\""
+    "test:smoke": "cypress run --expose tags=\"@smoke\"",
+    "test:api": "cypress run --expose tags=\"@api\"",
+    "test:ui": "cypress run --expose tags=\"@ui\"",
+    "test:bugs": "cypress run --expose tags=\"@bug\""
   },
   "devDependencies": {
     "@badeball/cypress-cucumber-preprocessor": "^28.0.1",

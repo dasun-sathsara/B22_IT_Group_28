@@ -1,7 +1,7 @@
 /**
- * Centralized configuration reader.
- * Reads baseUrl, timeouts, and account credentials from Cypress config / cypress.env.json / CYPRESS_* env vars.
- * Never hardcode URLs or passwords in tests, step definitions, Page Objects, or API clients.
+ * Centralized configuration reader (Cypress 16+ compatible).
+ * Uses Cypress.config() for non-sensitive settings and cy.env() for sensitive credentials
+ * stored in local gitignored cypress.env.json or CYPRESS_* environment variables.
  */
 export class Config {
   static baseUrl() {
@@ -13,28 +13,28 @@ export class Config {
   }
 
   static timeoutMs() {
-    return Number(Cypress.env("timeoutMs") || Cypress.config("defaultCommandTimeout") || 10000);
+    return Number(Cypress.config("defaultCommandTimeout") || 10000);
   }
 
   static adminCredentials() {
-    const username = Cypress.env("adminUsername");
-    const password = Cypress.env("adminPassword");
-    if (!username || !password || username.startsWith("REPLACE_")) {
-      throw new Error(
-        "Missing Admin credentials. Copy cypress.env.example.json to cypress.env.json and set adminUsername/adminPassword (or pass CYPRESS_adminUsername / CYPRESS_adminPassword)."
-      );
-    }
-    return { username, password };
+    return cy.env(["adminUsername", "adminPassword"]).then(({ adminUsername, adminPassword }) => {
+      if (!adminUsername || !adminPassword || String(adminUsername).startsWith("REPLACE_")) {
+        throw new Error(
+          "Missing Admin credentials. Copy cypress.env.example.json to cypress.env.json and set adminUsername/adminPassword."
+        );
+      }
+      return { username: adminUsername, password: adminPassword };
+    });
   }
 
   static clientCredentials() {
-    const username = Cypress.env("clientUsername");
-    const password = Cypress.env("clientPassword");
-    if (!username || !password || username.startsWith("REPLACE_")) {
-      throw new Error(
-        "Missing Client credentials. Copy cypress.env.example.json to cypress.env.json and set clientUsername/clientPassword (or pass CYPRESS_clientUsername / CYPRESS_clientPassword)."
-      );
-    }
-    return { username, password };
+    return cy.env(["clientUsername", "clientPassword"]).then(({ clientUsername, clientPassword }) => {
+      if (!clientUsername || !clientPassword || String(clientUsername).startsWith("REPLACE_")) {
+        throw new Error(
+          "Missing Client credentials. Copy cypress.env.example.json to cypress.env.json and set clientUsername/clientPassword."
+        );
+      }
+      return { username: clientUsername, password: clientPassword };
+    });
   }
 }

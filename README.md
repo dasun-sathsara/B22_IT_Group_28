@@ -65,9 +65,9 @@ cypress.config.cjs           # Layer 4: Cypress + esbuild + Cucumber preprocesso
   ```
 - **Run by member index or bug ID (live demo filtering):**
   ```bash
-  npx cypress run --env tags="@225014H"
-  npx cypress run --env tags="@G28-004"
-  npx cypress run --env tags="@bug"
+  npx cypress run --expose tags="@225014H"
+  npx cypress run --expose tags="@G28-004"
+  npx cypress run --expose tags="@bug"
   ```
 - **Open interactive Cypress runner (GUI):**
   ```bash

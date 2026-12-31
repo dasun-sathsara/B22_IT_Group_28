@@ -66,7 +66,7 @@ Each layer talks only to the layer directly below it.
 
 ## 7. Configuration and secrets
 
-- Keep `baseUrl`, timeouts, and credentials outside code. Always read them via `Config` (`cypress/support/config.js`).
+- Keep `baseUrl`, timeouts, and credentials outside code. Always read them via `Config` (`cypress/support/config.js`). Note: Cypress 16 removed `Cypress.env()`; use `Config.adminCredentials().then(...)` / `Config.clientCredentials().then(...)` (which wrap `cy.env()`).
 - Copy `cypress.env.example.json` to `cypress.env.json` locally and fill in the accounts from Deployment Guide v1.2.
 - **Never commit `cypress.env.json`, `.env`, passwords, tokens, or `reports/`**. This repository is public on GitHub.
 
@@ -101,7 +101,7 @@ Note on `DX-ADM-03` (`225014H`): Marked `Blocked` in Task 3 due to `G28-012` (mi
    - `feat(225004D): add AdminDashboardPage and DashboardApi`
    - `test(225004D): add G28-006 and G28-011 bug scenarios`
 4. **Verify before pushing:**
-   - Run your own tag locally against the running Task 3 app: `npx cypress run --env tags="@<index>"`.
+   - Run your own tag locally against the running Task 3 app: `npx cypress run --expose tags="@<index>"`.
    - Confirm passing tests pass and `@G28-XXX` tests fail for the exact SRS reason reported in `Group28_Task3_Bug_Report.pdf`.
 5. **Rebase or merge latest `main` before opening your PR** to resolve conflicts early.
 6. **Open a Pull Request into `main`** using `.github/PULL_REQUEST_TEMPLATE.md` and get at least one teammate review before merging.

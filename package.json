@@ -1,0 +1,21 @@
+{
+  "name": "b22-it-group-28-itqa-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IS 4600 IT Quality Assurance Group 28 BDD test automation framework (Cucumber + Cypress) for QA Training App",
+  "scripts": {
+    "cy:open": "cypress open",
+    "test": "cypress run",
+    "test:smoke": "cypress run --env tags=\"@smoke\"",
+    "test:api": "cypress run --env tags=\"@api\"",
+    "test:ui": "cypress run --env tags=\"@ui\"",
+    "test:bugs": "cypress run --env tags=\"@bug\"",
+    "check": "node scripts/check-framework.mjs"
+  },
+  "devDependencies": {
+    "@badeball/cypress-cucumber-preprocessor": "^28.0.1",
+    "@bahmutov/cypress-esbuild-preprocessor": "^2.2.8",
+    "cypress": "^16.7.0",
+    "esbuild": "^0.28.2"
+  }
+}

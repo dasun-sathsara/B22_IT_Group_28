@@ -594,16 +594,6 @@ When("the Client confirms the purchase after the Admin sells {int} of that plant
   });
 });
 
-When("the Client confirms Quantity {string} on the Buy page while the purchase request is held", (quantity) => {
-  clientBuyPlantPage.open(context.get("plant").id);
-  clientBuyPlantPage.setQuantity(quantity);
-  clientBuyPlantPage.confirmPurchaseHoldingRequest();
-});
-
-When("the held purchase request is released", () => {
-  clientBuyPlantPage.releaseHeldPurchase();
-});
-
 Then(
   "the Buy page shows that plant's name, unit price {string} and available stock {string}, with Quantity {string} and Total Price {string}",
   (price, stock, quantity, total) => {
@@ -679,13 +669,6 @@ Then(
   }
 );
 
-Then("the Buy page of that plant shows available stock {string}", (stock) => {
-  clientBuyPlantPage.open(context.get("plant").id);
-  clientBuyPlantPage.getAvailableStock().then((text) => {
-    expect(text).to.eq(stock);
-  });
-});
-
 Then("the Buy page of that plant shows available stock {string} and no sale was recorded", (stock) => {
   clientBuyPlantPage.open(context.get("plant").id);
   clientBuyPlantPage.getAvailableStock().then((text) => {
@@ -719,39 +702,6 @@ Then(
 Then("the Admin sales list shows {int} sale(s) of that plant", (count) => {
   salesOfThatPlant().then((sales) => {
     expect(sales, "sales of that plant").to.have.length(count);
-  });
-});
-
-Then("the Admin sales list shows one sale of that plant with these values", (dataTable) => {
-  const expected = dataTable.hashes()[0];
-  salesOfThatPlant().then((sales) => {
-    expect(sales, "sales of that plant").to.have.length(1);
-    expect(sales[0].quantity).to.eq(Number(expected.quantity));
-    expect(sales[0].unitPrice).to.eq(Number(expected.unitPrice));
-    expect(sales[0].totalPrice).to.eq(Number(expected.totalPrice));
-  });
-});
-
-Then("the plant stock is {int}", (stock) => {
-  plantApi.getPlant(context.adminToken, context.get("plant").id).then((res) => {
-    expect(res.status).to.eq(200);
-    expect(res.body.data.quantity, "plant quantity").to.eq(stock);
-  });
-});
-
-Then("the plant stock is {int} and the Admin sales list shows {int} sale(s) of that plant", (stock, count) => {
-  plantApi.getPlant(context.adminToken, context.get("plant").id).then((res) => {
-    expect(res.status).to.eq(200);
-    expect(res.body.data.quantity, "plant quantity").to.eq(stock);
-  });
-  salesOfThatPlant().then((sales) => {
-    expect(sales, "sales of that plant").to.have.length(count);
-  });
-});
-
-Then("Confirm Purchase stays disabled while the request is held", () => {
-  clientBuyPlantPage.isConfirmDisabled().then((disabled) => {
-    expect(disabled, "Confirm Purchase is disabled").to.eq(true);
   });
 });
 

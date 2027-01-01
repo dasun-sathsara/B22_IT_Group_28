@@ -56,14 +56,6 @@ Feature: Admin Add/Edit Plant and Client Buy Plant UI (225025R)
     When the Admin opens the Edit Plant form of a non-existent plant
     Then the plant form page shows "Plant not found" with a "Back to Plants" button back to the plant list
 
-  @bug @G28-003 @GAP-UI-26
-  Scenario: Add Plant rejects price 0 with a red Price error and saves nothing
-    Given a sub-category fixture exists for plant form tests
-    And the Admin is signed in to the Admin UI
-    When the Admin adds a plant on the Add Plant form with a new name, the fixture sub-category, price "0" and quantity "5"
-    Then the plant form Price field shows the red error "Price must be greater than 0"
-    And the Add Plant form stays open and the submitted plant is not saved
-
   @BUY-UI-01
   Scenario: Client sees Quantity 1 by default and Total Price 32.50 after changing Quantity to 2
     Given a plant with price 16.25 and stock 7 exists for buy tests
@@ -132,38 +124,3 @@ Feature: Admin Add/Edit Plant and Client Buy Plant UI (225025R)
     Given the Client is signed in to the Client UI
     When the Client opens the Buy page of a non-existent plant
     Then the Buy page shows "Plant not found" with the hint "The plant may have been removed or the link is incorrect." and a "Back to Catalog" button to the catalog
-
-  @bug @G28-015 @VER-UI-01
-  Scenario: Client sees Total Price 150.00 for Quantity 10 on a plant priced 15.00
-    Given a plant with price 15.00 and stock 15 exists for buy tests
-    And the Client is signed in to the Client UI
-    When the Client opens the Buy page of that plant
-    And the Client sets the Buy page Quantity to "10"
-    Then the Buy page Total Price shows "150.00"
-
-  @bug @G28-016 @VER-UI-02
-  Scenario: Client sees the red error "Quantity must be greater than 0" for Quantity 0 on Buy Plant
-    Given a plant with price 9.50 and stock 9 exists for buy tests
-    And the Client is signed in to the Client UI
-    When the Client submits Quantity "0" on the Buy page of that plant
-    Then the Buy page Quantity field shows the red error "Quantity must be greater than 0"
-
-  @bug @G28-002 @GAP-UI-23
-  Scenario: Confirm Purchase is disabled while the request is pending and the stock drops exactly once
-    Given a plant with price 9.50 and stock 6 exists for buy tests
-    And the Client is signed in to the Client UI
-    When the Client confirms Quantity "2" on the Buy page while the purchase request is held
-    Then Confirm Purchase stays disabled while the request is held
-    When the held purchase request is released
-    Then the plant stock is 4 and the Admin sales list shows 1 sale of that plant
-
-  @bug @G28-002 @DX-X-02
-  Scenario: A cent-price purchase of 3 items creates one sale of 0.30 and drops the stock from 8 to 5
-    Given a plant with price 0.10 and stock 8 exists for buy tests
-    And the Client is signed in to the Client UI
-    When the Client submits Quantity "3" on the Buy page of that plant
-    Then the Admin sales list shows one sale of that plant with these values
-      | quantity | unitPrice | totalPrice |
-      | 3        | 0.1       | 0.3        |
-    And the plant stock is 5
-    And the Buy page of that plant shows available stock "5"

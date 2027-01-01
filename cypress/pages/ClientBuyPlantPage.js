@@ -19,7 +19,6 @@ export class ClientBuyPlantPage extends BasePage {
   #notFoundPanel = "#plant-not-found";
   #notFoundMessage = '[data-testid="not-found-message"]';
   #backToCatalog = '[data-testid="back-to-catalog"]';
-  #releaseHeldRequest = null;
 
   open(plantId) {
     this.openPath(`/client/plants/${plantId}/buy`);
@@ -141,20 +140,6 @@ export class ClientBuyPlantPage extends BasePage {
       win.document.querySelector(this.#confirmButton).click();
       return sendOtherPurchase();
     });
-  }
-
-  /** GAP-UI-23: clicks Confirm Purchase but keeps the purchase request from reaching the server. */
-  confirmPurchaseHoldingRequest() {
-    const gate = new Promise((resolve) => {
-      this.#releaseHeldRequest = resolve;
-    });
-    cy.intercept("POST", "/api/client/purchases", () => gate).as("heldPurchase");
-    this.clickElement(this.#confirmButton);
-  }
-
-  releaseHeldPurchase() {
-    this.#releaseHeldRequest();
-    cy.wait("@heldPurchase");
   }
 
   /** Waits for the page that pressed Confirm to react, then tells whether it reached My Purchases. */

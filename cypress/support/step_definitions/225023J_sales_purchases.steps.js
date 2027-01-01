@@ -125,6 +125,12 @@ Given("these purchase fixtures for one Client", (table) =>
   seedPurchases(table.hashes()).then((rows) => context.set("salePurchases", rows))
 );
 
+Given("a different Client purchased {int} units of {string} at {float} each", (quantity, name, price) =>
+  createSalesPlant(name, price, quantity + 5).then((plant) =>
+    createSalesClient().then((otherClient) => addClientPurchase(otherClient, plant, quantity))
+  ).then((receipt) => context.set("otherClientPurchaseId", receipt.id))
+);
+
 Given("a Client fixture with {int} purchase(s)", (count) =>
   seedPurchaseCount(count).then((rows) => context.set("salePurchases", rows))
 );
@@ -285,6 +291,14 @@ Then("only the two stocked fixture plants are listed in name order with their st
   expect(data).to.deep.eq([aloe, zinnia].map(({ id, name, price, quantity }) => ({
     id, name, price, quantity, label: `${name} (Stock: ${quantity})`,
   })));
+});
+
+Then("the purchase response contains only the fixture Client's receipt", () => {
+  const page = purchasePage();
+  expect(ids(page.content), "purchase API must exclude the other Client's receipt")
+    .not.to.include(context.get("otherClientPurchaseId"));
+  expectPage(page, 1, 20, 1, 1);
+  expectPersistedRows(page.content, purchases(), "purchaseDate");
 });
 
 Then("the purchase response is empty with page {int}, size {int}, total {int} and {int} pages", (page, size, total, pages) => {
@@ -457,6 +471,18 @@ When("the fixture Client sorts My Purchases by total and refreshes", () => {
   clientPurchasesPage.sortByTotal();
   return clientPurchasesPage.reload();
 });
+
+Then("My Purchases shows only the fixture Client's receipt", () =>
+  clientPurchasesPage.rows().then((rows) => {
+    const [own] = purchases();
+    expect(ids(rows), "My Purchases must exclude the other Client's receipt")
+      .not.to.include(context.get("otherClientPurchaseId"));
+    expect(ids(rows)).to.deep.eq([own.id]);
+    expect(rows[0]).to.include({
+      plant: own.plantName, quantity: own.quantity, unitPrice: money(own.unitPrice), total: money(own.totalPrice),
+    });
+  })
+);
 
 Then("My Purchases displays {string}", (expected) =>
   clientPurchasesPage.emptyMessage().then((text) => expect(text).to.eq(expected))

@@ -78,6 +78,15 @@ Feature: Admin Sales and Client My Purchases API
     When the Admin lists the in-stock sale plants
     Then only the two stocked fixture plants are listed in name order with their stock labels
 
+  @bug @G28-001 @PUR-API-01
+  Scenario: The purchase API counts and returns only the signed-in Client's purchases
+    Given these purchase fixtures for one Client
+      | plant       | price | quantity |
+      | Boston Fern | 15.00 | 10       |
+    And a different Client purchased 3 units of "Spider Plant" at 10.00 each
+    When the Client requests purchase page 1 with size 20
+    Then the purchase response contains only the fixture Client's receipt
+
   @PUR-API-02
   Scenario: A Client with no purchases receives an empty page
     Given a new Client fixture without purchases

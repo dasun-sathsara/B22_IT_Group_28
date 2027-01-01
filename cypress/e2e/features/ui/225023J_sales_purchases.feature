@@ -75,6 +75,15 @@ Feature: Admin Sales and Client My Purchases screens
     Then Sales contains no sale for the fixture plant
     And Admin Plants shows 12 fixture units in stock
 
+  @bug @G28-001 @PUR-UI-01
+  Scenario: My Purchases shows only the signed-in Client's purchases
+    Given these purchase fixtures for one Client
+      | plant       | price | quantity |
+      | Boston Fern | 15.00 | 10       |
+    And a different Client purchased 3 units of "Spider Plant" at 10.00 each
+    When the fixture Client opens My Purchases
+    Then My Purchases shows only the fixture Client's receipt
+
   @PUR-UI-02
   Scenario: A new Client sees the My Purchases empty state
     Given a new Client fixture without purchases

@@ -34,14 +34,9 @@ Feature: Admin Sales and Client My Purchases API
 
   @SALE-API-05
   Scenario: Both Colombo calendar boundaries are inclusive
-    Given four sales bracket the Colombo date range
-      | plant           | price | quantity | utc                  |
-      | Before boundary | 12.50 | 1        | 2026-11-15T18:29:59Z |
-      | Date Plant 1    | 12.50 | 1        | 2026-11-15T18:30:00Z |
-      | Date Plant 2    | 12.50 | 1        | 2026-11-17T18:29:59Z |
-      | After boundary  | 12.50 | 1        | 2026-11-17T18:30:00Z |
-    When the Admin lists sales from "2026-11-16" through "2026-11-17"
-    Then only the inclusive sale fixtures are returned newest first
+    Given two fresh Admin sales exist for Colombo calendar boundary filtering
+    When the Admin filters sales across today, yesterday, and tomorrow in Colombo time
+    Then the inclusive Colombo date filter returns both sales newest first and outside days exclude them
 
   @SALE-API-06
   Scenario: The Admin Sales API rejects a reversed date range

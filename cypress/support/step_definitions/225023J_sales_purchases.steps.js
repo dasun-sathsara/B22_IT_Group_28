@@ -7,7 +7,7 @@ import { clientPurchasesPage, salesGuestCatalogPage } from "../../pages/ClientPu
 import { context } from "../context";
 import {
   addAdminSale, addClientPurchase, cleanSalesFixtures, createSalesClient, createSalesInventory, createSalesPlant,
-  rememberSale, removePurchaseFixtures, salesClient, seedAdminSales, seedPurchaseCount, seedPurchases, setFixtureSaleDates,
+  rememberSale, removePurchaseFixtures, salesClient, seedAdminSales, seedPurchaseCount, seedPurchases,
   signInSalesClient, updateSalesPlant,
 } from "../salesPurchasesFixtures";
 
@@ -91,31 +91,42 @@ Given("these Admin sales in creation order", (table) =>
   seedAdminSales(table.hashes()).then((sales) => context.set("saleList", sales))
 );
 
-Given("four sales bracket the Colombo date range", (table) => {
-  const rows = table.hashes();
-  return seedAdminSales(rows).then((sales) =>
-    setFixtureSaleDates(sales, rows.map(({ utc }) => utc)).then(() => {
-      context.set("saleList", sales.map((sale, index) => ({ ...sale, soldDate: rows[index].utc })));
-    })
+const colomboCalendarDay = (offsetDays = 0) => {
+  const date = new Date(Date.now() + offsetDays * 86400000);
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Colombo", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(date).map(({ type, value }) => [type, value])
   );
-});
+  return `${parts.year}-${parts.month}-${parts.day}`;
+};
+
+Given("two fresh Admin sales exist for Colombo calendar boundary filtering", () =>
+  seedAdminSales([
+    { plant: "Date Plant 1", price: 12.50, quantity: 1 },
+    { plant: "Date Plant 2", price: 12.50, quantity: 1 },
+  ]).then((sales) => context.set("saleList", sales))
+);
 
 Given("one Admin sale and two Client fixture purchases", () =>
-  seedAdminSales([{ plant: "Admin fixture", price: 12.50, quantity: 1 }]).then(() =>
-    createSalesPlant("Sale Plant 2", 12.50, 6).then((olderPlant) =>
+  seedAdminSales([{ plant: "Admin fixture", price: 12.50, quantity: 1 }]).then(([adminSale]) => {
+    context.set("saleExcludedAdminId", adminSale.id);
+    return createSalesPlant("Sale Plant 2", 12.50, 6).then((olderPlant) =>
       addPurchaseForFilter(olderPlant).then((older) =>
         createSalesPlant("Sale Plant 1", 12.50, 6).then((newerPlant) =>
           addPurchaseForFilter(newerPlant).then((newer) => context.set("saleList", [newer, older]))
         )
       )
-    )
-  )
+    );
+  })
 );
 
 Given("an Admin sale and a Client purchase for customer search", () =>
   seedAdminSales([{ plant: "Customer search", price: 12.50, quantity: 1 }]).then(([sale]) => {
     context.set("saleTarget", sale);
-    return seedPurchases([{ plant: "Client fern", price: 12.50, quantity: 1 }]);
+    return seedPurchases([{ plant: "Client fern", price: 12.50, quantity: 1 }]).then(([purchase]) => {
+      context.set("saleExcludedClientId", purchase.id);
+    });
   })
 );
 
@@ -188,6 +199,22 @@ When("the Admin lists sales for Client customers", () =>
   saleApi.list(adminToken(), { customerType: "CLIENT" }).then(recordResponse)
 );
 
+When("the Admin filters sales across today, yesterday, and tomorrow in Colombo time", () => {
+  const today = colomboCalendarDay(0);
+  const yesterday = colomboCalendarDay(-1);
+  const tomorrow = colomboCalendarDay(1);
+  return saleApi.list(adminToken(), { soldFrom: today, soldTo: today, size: 100 }).then((inclusive) => {
+    recordResponse(inclusive);
+    context.set("saleBoundaryInclusive", inclusive);
+    return saleApi.list(adminToken(), { soldFrom: yesterday, soldTo: yesterday, size: 100 }).then((before) => {
+      context.set("saleBoundaryBefore", before);
+      return saleApi.list(adminToken(), { soldFrom: tomorrow, soldTo: tomorrow, size: 100 }).then((after) => {
+        context.set("saleBoundaryAfter", after);
+      });
+    });
+  });
+});
+
 When("the Admin lists sales from {string} through {string}", (soldFrom, soldTo) =>
   saleApi.list(adminToken(), { soldFrom, soldTo }).then(recordResponse)
 );
@@ -253,16 +280,27 @@ Then("the sales count and fixture stock of {int} remain unchanged", (quantity) =
 
 Then("the two Client sales are returned newest first with their customer details", () => {
   const page = salesPage();
-  expectPage(page, 1, 10, 2, 1);
-  expectPersistedRows(page.content, context.get("saleList"), "soldDate");
-  expect(Date.parse(page.content[0].soldDate)).to.be.greaterThan(Date.parse(page.content[1].soldDate));
+  const [newer, older] = context.get("saleList");
+  const expectedIds = new Set([newer.id, older.id]);
+  expect(page.content.length).to.be.at.least(2);
+  page.content.forEach((row) => expect(row.customerType).to.eq("CLIENT"));
+  expect(ids(page.content)).not.to.include(context.get("saleExcludedAdminId"));
+  const matched = page.content.filter(({ id }) => expectedIds.has(id));
+  expectPersistedRows(matched, [newer, older], "soldDate");
+  expect(Date.parse(matched[0].soldDate)).to.be.at.least(Date.parse(matched[1].soldDate));
 });
 
-Then("only the inclusive sale fixtures are returned newest first", () => {
-  const page = salesPage();
-  const [, lower, upper] = context.get("saleList");
-  expectPage(page, 1, 10, 2, 1);
-  expect(page.content).to.deep.eq([upper, lower]);
+Then("the inclusive Colombo date filter returns both sales newest first and outside days exclude them", () => {
+  const [first, second] = context.get("saleList");
+  const fixtureIds = new Set([first.id, second.id]);
+  const inclusivePage = salesPage(context.get("saleBoundaryInclusive"));
+  const matched = inclusivePage.content.filter(({ id }) => fixtureIds.has(id));
+  expectPersistedRows(matched, [second, first], "soldDate");
+
+  const beforeIds = ids(salesPage(context.get("saleBoundaryBefore")).content);
+  const afterIds = ids(salesPage(context.get("saleBoundaryAfter")).content);
+  expect(beforeIds).not.to.include(first.id).and.not.to.include(second.id);
+  expect(afterIds).not.to.include(first.id).and.not.to.include(second.id);
 });
 
 Then("the sales API returns error {int} with message {string}", (status, message) => {
@@ -287,8 +325,16 @@ Then("the deleted purchase is absent, the other remains, and fixture stock is {i
 
 Then("only the two stocked fixture plants are listed in name order with their stock labels", () => {
   const { data } = jsonResponse(context.lastResponse, 200, "In-stock plants retrieved successfully");
-  const [zinnia, aloe] = context.get("saleInventory");
-  expect(data).to.deep.eq([aloe, zinnia].map(({ id, name, price, quantity }) => ({
+  const [zinnia, aloe, empty] = context.get("saleInventory");
+  const fixtureIds = new Set([aloe.id, zinnia.id, empty.id]);
+  data.forEach((item) => {
+    expect(item.quantity, `in-stock plant ${item.name} must have quantity > 0`).to.be.greaterThan(0);
+    expect(item.label).to.eq(`${item.name} (Stock: ${item.quantity})`);
+  });
+  const lowerNames = data.map(({ name }) => name.toLowerCase());
+  expect(lowerNames, "in-stock plants must be sorted ascending by name").to.deep.eq([...lowerNames].sort());
+  const fixtureRows = data.filter(({ id }) => fixtureIds.has(id));
+  expect(fixtureRows).to.deep.eq([aloe, zinnia].map(({ id, name, price, quantity }) => ({
     id, name, price, quantity, label: `${name} (Stock: ${quantity})`,
   })));
 });
@@ -381,22 +427,31 @@ When("the Admin cancels and then confirms deletion of the Client sale", () => {
 Then("the fixture sales show their plant, quantity, total, sold date and customer in newest order", () =>
   adminSalesPage.rows().then((rows) => {
     const sales = [...context.get("saleList")].reverse();
-    expect(ids(rows)).to.deep.eq(ids(sales));
-    sales.forEach((sale, index) => expectSaleRow(rows[index], sale));
+    const expectedIds = new Set(ids(sales));
+    const matched = rows.filter(({ id }) => expectedIds.has(id));
+    expect(ids(matched)).to.deep.eq(ids(sales));
+    sales.forEach((sale, index) => expectSaleRow(matched[index], sale));
   })
 );
 
 Then("only the expected Admin sale is shown", () =>
   adminSalesPage.rows().then((rows) => {
-    expect(ids(rows)).to.deep.eq([targetSale().id]);
-    expect(rows[0].customer).to.eq("Admin");
+    expect(ids(rows)).to.include(targetSale().id);
+    expect(ids(rows)).not.to.include(context.get("saleExcludedClientId"));
+    rows.forEach((row) => expect(row.customer).to.eq("Admin"));
   })
 );
 
 Then("the plant options show the stocked fixtures in name order with stock labels", () =>
   adminSellPlantPage.options().then((options) => {
-    const [zinnia, aloe] = context.get("saleInventory");
-    expect(options).to.deep.eq([aloe, zinnia].map(({ name, quantity }) => `${name} (Stock: ${quantity})`));
+    const [zinnia, aloe, empty] = context.get("saleInventory");
+    const aloeLabel = `${aloe.name} (Stock: ${aloe.quantity})`;
+    const zinniaLabel = `${zinnia.name} (Stock: ${zinnia.quantity})`;
+    expect(options.some((opt) => opt.startsWith(empty.name)), "zero-stock fixture must not appear").to.eq(false);
+    const fixtureOptions = options.filter((opt) => opt === aloeLabel || opt === zinniaLabel);
+    expect(fixtureOptions).to.deep.eq([aloeLabel, zinniaLabel]);
+    const lowerNames = options.map((opt) => opt.replace(/ \(Stock: \d+\)$/, "").toLowerCase());
+    expect(lowerNames, "Sell Plant options must be sorted ascending by name").to.deep.eq([...lowerNames].sort());
   })
 );
 

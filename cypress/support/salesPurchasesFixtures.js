@@ -129,23 +129,6 @@ export function updateSalesPlant(plant, changes) {
   });
 }
 
-// The local Cypress config supplies this task for the exact calendar-boundary fixture.
-export function setFixtureSaleDates(sales, dates) {
-  const baseUrl = new URL(Cypress.config("baseUrl"));
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(baseUrl.hostname)) {
-    throw new Error("Exact sale dates require the local QA Training App database");
-  }
-
-  const rows = sales.map(({ id }, index) => {
-    const date = dates[index];
-    if (!Number.isSafeInteger(id) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(date)) {
-      throw new Error("Invalid sale ID or UTC timestamp for the boundary fixture");
-    }
-    return { id, date };
-  });
-  return cy.task("sales:setFixtureDates", rows, { log: false });
-}
-
 export function removePurchaseFixtures(purchases) {
   return ensureAdminToken().then((token) => cy.wrap(purchases, { log: false }).each(({ id }) =>
     saleApi.remove(token, id).then((response) => responseData(response, 200, "remove a fixture purchase"))

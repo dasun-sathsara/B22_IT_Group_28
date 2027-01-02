@@ -54,9 +54,9 @@ Feature: Admin Sales and Client My Purchases screens
     And Admin Plants shows 5 fixture units in stock
 
   @SALE-UI-07
-  Scenario: Admin Sales shows an empty-state message when there are no sales
+  Scenario: Admin Sales shows an empty-state message when no sales match
     Given the Admin is signed in to the Admin UI
-    When the Admin opens Sales
+    When the Admin searches Sales for "NoSuchSaleRecord99"
     Then Sales displays "No sales found"
 
   @SALE-UI-08

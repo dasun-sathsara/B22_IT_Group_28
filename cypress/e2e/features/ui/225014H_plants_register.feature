@@ -1,7 +1,7 @@
 @225014H @ui
 Feature: Admin Plants and Client Registration UI (225014H)
 
-  @bug @G28-005 @PL-UI-01
+  @bug @bug-16 @G28-005 @PL-UI-01
   Scenario: Admin Plants shows yellow Low badge at quantity 4 and no Low badge at quantity 5 (known bug G28-005)
     Given two plants exist with quantities 4 and 5 in two distinct sub-categories
     And the Admin is signed in to the Admin UI

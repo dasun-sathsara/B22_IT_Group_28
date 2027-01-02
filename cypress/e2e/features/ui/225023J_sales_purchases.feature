@@ -118,7 +118,7 @@ Feature: Admin Sales and Client My Purchases screens
     When the fixture Client sorts My Purchases by quantity
     Then the header indicates ascending and the quantities are 2, 4 and 7
 
-  @bug @G28-009 @DX-X-04
+  @bug @bug-16 @G28-009 @DX-X-04
   Scenario: Purchase Date renders the receipt timestamp in Sri Lanka time
     Given a Client fixture with 1 purchase
     When the fixture Client opens My Purchases

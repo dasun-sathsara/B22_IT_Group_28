@@ -119,13 +119,13 @@ Feature: Admin Plant List, Plant Delete, and Client Registration APIs (225014H)
     And the API response omits data and errors
     And a follow-up Admin users search confirms the attempted username was not created
 
-  @bug @G28-004 @DX-API-03
+  @bug @bug-16 @G28-004 @DX-API-03
   Scenario: Direct API registration allows immediate Client login (known bug G28-004)
     Given a Guest has registered a fresh Client account directly via the API
     When that newly registered Client logs in via the API
     Then the Client login returns status 200 with a working Bearer token
 
-  @bug @G28-012 @DX-API-02
+  @bug @bug-16 @G28-012 @DX-API-02
   Scenario: Filtered Admin plant list returns ordered pages and the 11th plant on page 2 (known bug G28-012)
     Given the Admin is authenticated via the API
     And 11 plants with a shared search prefix exist in one sub-category plus 1 outside

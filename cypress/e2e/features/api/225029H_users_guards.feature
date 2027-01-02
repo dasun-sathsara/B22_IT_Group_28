@@ -124,7 +124,7 @@ Feature: Admin User Management and Access Guard APIs (225029H)
       | tcId       | role  | endpoint  | status | message                                          |
       | NAV-API-03 | admin | client_me | 403    | You do not have permission to access this resource |
 
-  @bug @G28-013 @VER-API-01
+  @bug @bug-16 @G28-013 @VER-API-01
   Scenario: Deactivated Client token cannot access Client profile or Admin API endpoints (known bug G28-013)
     Given the Admin is authenticated via the API
     And a Client logs in to obtain a token and is then deactivated by the Admin

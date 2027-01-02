@@ -129,7 +129,7 @@ Feature: Admin Add/Edit Plant and Client Buy Plant UI (225025R)
     When the Client opens the Buy page of a non-existent plant
     Then the Buy page shows "Plant not found", the hint "The plant may have been removed or the link is incorrect." and a "Back to Catalog" button
 
-  @bug @G28-015 @VER-UI-01
+  @bug @bug-16 @G28-015 @VER-UI-01
   Scenario: Client sees Total Price 150.00 for Quantity 10 on a plant priced 15.00
     Given a plant with price 15.00 and stock 15 exists for buy tests
     And the Client is signed in to the Client UI
@@ -137,7 +137,7 @@ Feature: Admin Add/Edit Plant and Client Buy Plant UI (225025R)
     And the Client sets the Buy page Quantity to "10"
     Then the Buy page Total Price shows "150.00"
 
-  @bug @G28-016 @VER-UI-02
+  @bug @bug-16 @G28-016 @VER-UI-02
   Scenario: Client sees "Quantity must be greater than 0" for Quantity 0
     Given a plant with price 9.50 and stock 9 exists for buy tests
     And the Client is signed in to the Client UI

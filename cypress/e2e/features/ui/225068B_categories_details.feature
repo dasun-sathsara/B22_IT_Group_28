@@ -114,7 +114,7 @@ Feature: Admin Categories and Client Plant Details UI (225068B)
     When a Guest opens the Plant Details page of missing plant ID 999999997
     Then the Plant Details page shows "Plant not found"
 
-  @bug @G28-008 @GAP-UI-04 @DX-ADM-02
+  @bug @bug-16 @G28-008 @GAP-UI-04 @DX-ADM-02
   Scenario: Reset on Admin Categories clears the search box, filter, sort, and page (known bug G28-008)
     Given 11 sub-categories with a shared name prefix exist under one main category
     And the Admin is signed in to the Admin UI

@@ -2,10 +2,15 @@ pipeline {
     agent any
 
     parameters {
+        choice(
+            name: 'SUITE',
+            choices: ['smoke', 'regression', 'bugs-16', 'bugs-all'],
+            description: 'smoke = @smoke (12) | regression = not @bug (all passing) | bugs-16 = @bug-16 (exact 16 bugs) | bugs-all = @bug (all 26 API+UI bug checks)'
+        )
         string(
-            name: 'TAGS',
-            defaultValue: '@smoke',
-            description: 'Cucumber tag expression (e.g., @smoke, @api, @ui, not @bug, @bug, @225014H, @G28-004)'
+            name: 'CUSTOM_TAGS',
+            defaultValue: '',
+            description: 'Optional override tag expression (e.g., @225014H, @G28-004, @api). Leave blank to use SUITE.'
         )
         string(
             name: 'BASE_URL',
@@ -17,7 +22,6 @@ pipeline {
     environment {
         PATH = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
         TARGET_URL = "${params.BASE_URL ?: 'http://localhost:8080'}"
-        TARGET_TAGS = "${params.TAGS ?: '@smoke'}"
         CYPRESS_BASE_URL = "${params.BASE_URL ?: 'http://localhost:8080'}"
         ELECTRON_RUN_AS_NODE = ""
     }
@@ -42,6 +46,19 @@ pipeline {
 
         stage('Run Cucumber & Cypress Tests') {
             steps {
+                script {
+                    def tagMap = [
+                        'smoke'     : '@smoke',
+                        'regression': 'not @bug',
+                        'bugs-16'   : '@bug-16',
+                        'bugs-all'  : '@bug'
+                    ]
+                    def selected = params.CUSTOM_TAGS?.trim()
+                        ? params.CUSTOM_TAGS.trim()
+                        : tagMap.getOrDefault(params.SUITE ?: 'smoke', '@smoke')
+                    env.RESOLVED_TAGS = selected
+                    echo "Running Cucumber tags: ${selected}"
+                }
                 withCredentials([
                     usernamePassword(
                         credentialsId: 'itqa-admin-creds',
@@ -56,7 +73,7 @@ pipeline {
                 ]) {
                     sh '''
                         unset ELECTRON_RUN_AS_NODE
-                        npx cypress run --expose tags="${TARGET_TAGS}"
+                        npx cypress run --expose tags="${RESOLVED_TAGS}"
                     '''
                 }
             }

@@ -43,7 +43,7 @@ Feature: Admin Dashboard and Client Plant Catalog UI (225004D)
     When the Admin selects Plants from the Admin navigation menu
     Then the Plants page opens with Plants active in the menu and Dashboard inactive
 
-  @bug @G28-011 @GAP-UI-27
+  @bug @bug-16 @G28-011 @GAP-UI-27
   Scenario: Admin Dashboard shows loading placeholders while loading and all four card links open their pages (known bug G28-011)
     Given the Admin is signed in to the Admin UI
     When the Admin opens the Admin Dashboard while the summary request is delayed
@@ -87,7 +87,7 @@ Feature: Admin Dashboard and Client Plant Catalog UI (225004D)
     When a Guest searches the Client Plant Catalog for "NoSuchUiPlant88"
     Then the Client Plant Catalog displays zero cards and empty message "No plants found"
 
-  @bug @G28-006 @PCAT-UI-06
+  @bug @bug-16 @G28-006 @PCAT-UI-06
   Scenario: Guest sees a red Out of Stock badge and disabled Buy button for a zero-stock plant (known bug G28-006)
     Given a zero-stock plant priced at 12.5 exists in the Client Plant Catalog
     When the user searches for the test plant in the Client Plant Catalog

@@ -22,7 +22,7 @@ Feature: Admin User Management, Navigation, and Access Guard UI (225029H)
     When the Admin searches Admin Users using the uppercase partial email domain
     Then only the matching Client appears and the non-matching Client is absent
 
-  @bug @G28-007 @USR-UI-03 @DX-ADM-04
+  @bug @bug-16 @G28-007 @USR-UI-03 @DX-ADM-04
   Scenario: Admin keeps a Client Active when cancelling the deactivation confirmation prompt (known bug G28-007)
     Given an active Client fixture exists for user management tests
     And the Admin is signed in to the Admin UI
@@ -109,7 +109,7 @@ Feature: Admin User Management, Navigation, and Access Guard UI (225029H)
       | tcId      | protectedRoute    | loginRoute    | surface |
       | NAV-UI-05 | /client/purchases | /client/login | client  |
 
-  @bug @G28-010 @GAP-UI-01
+  @bug @bug-16 @G28-010 @GAP-UI-01
   Scenario: Admin responsive navigation displays exact branding and collapses cleanly across breakpoints (known bug G28-010)
     Given the Admin is signed in to the Admin UI
     When the Admin inspects the dashboard navigation across desktop, tablet, and phone widths

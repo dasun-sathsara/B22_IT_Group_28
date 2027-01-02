@@ -23,7 +23,7 @@ Feature: Plant Add/Edit and Buy Plant APIs (225025R)
       | tcId       | price    | error                        |
       | PAE-API-02 | 10000.01 | Price cannot exceed 10000.00 |
 
-    @bug @G28-003 @PAE-API-03
+    @bug @bug-16 @G28-003 @PAE-API-03
     Examples:
       | tcId       | price | error                        |
       | PAE-API-03 | 0     | Price must be greater than 0 |
@@ -85,7 +85,7 @@ Feature: Plant Add/Edit and Buy Plant APIs (225025R)
       | unitPrice | availableStock | outOfStock |
       | 13.25     | 12             | false      |
 
-  @bug @G28-002 @BUY-API-02
+  @bug @bug-16 @G28-002 @BUY-API-02
   Scenario: Client buys the full stock of 6 and the sale shows in Admin sales and My Purchases
     Given the Client is authenticated via the API
     And a plant with price 11.50 and stock 6 exists for buy tests

@@ -73,7 +73,7 @@ Feature: Admin Sales and Client My Purchases API
     When the Admin lists the in-stock sale plants
     Then only the two stocked fixture plants are listed in name order with their stock labels
 
-  @bug @G28-001 @PUR-API-01
+  @bug @bug-16 @G28-001 @PUR-API-01
   Scenario: The purchase API counts and returns only the signed-in Client's purchases
     Given these purchase fixtures for one Client
       | plant       | price | quantity |
@@ -116,7 +116,7 @@ Feature: Admin Sales and Client My Purchases API
     When the Client requests size 10 sorted by "customer" ascending
     Then the sales API returns error 400 with message "Invalid sortBy value. Allowed: purchaseDate, plantName, quantity, totalPrice"
 
-  @bug @G28-014 @VER-API-02
+  @bug @bug-16 @G28-014 @VER-API-02
   Scenario: Leap day is accepted by the Admin Sales API
     Given the Admin is authenticated via the API
     When the Admin lists sales from "2024-02-29"

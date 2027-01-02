@@ -16,7 +16,9 @@ pipeline {
 
     environment {
         PATH = "/opt/homebrew/bin:/usr/local/bin:${env.PATH}"
-        CYPRESS_BASE_URL = "${params.BASE_URL}"
+        TARGET_URL = "${params.BASE_URL ?: 'http://localhost:8080'}"
+        TARGET_TAGS = "${params.TAGS ?: '@smoke'}"
+        CYPRESS_BASE_URL = "${params.BASE_URL ?: 'http://localhost:8080'}"
         ELECTRON_RUN_AS_NODE = ""
     }
 
@@ -26,7 +28,7 @@ pipeline {
                 sh '''
                     node -v
                     npm -v
-                    curl -sf "${BASE_URL}/api/health"
+                    curl -sf "${TARGET_URL}/api/health"
                     echo ""
                 '''
             }
@@ -54,7 +56,7 @@ pipeline {
                 ]) {
                     sh '''
                         unset ELECTRON_RUN_AS_NODE
-                        npx cypress run --expose tags="${TAGS}"
+                        npx cypress run --expose tags="${TARGET_TAGS}"
                     '''
                 }
             }
